@@ -1,7 +1,7 @@
 ---
 // Home preview: one input, three handlers, so the difference is visible.
 import Button from '../shared/components/Button.astro'
-import Icon from '../shared/components/Icon.astro'
+import TryBar from '../shared/components/TryBar.astro'
 ---
 
 <debounce-demo class="demo">
@@ -13,12 +13,9 @@ import Icon from '../shared/components/Icon.astro'
     <div><dt>throttle 300 ms</dt><dd data-count="throttle">0</dd></div>
     <div><dt>rafThrottle</dt><dd data-count="raf">0</dd></div>
   </dl>
-  <div class="actions">
-    <Button variant="secondary" data-reset>
-      <Icon name="reset" size="1em" weight={2} />
-      Reset
-    </Button>
-  </div>
+  <TryBar reset={{ 'data-reset': true }}>
+    <Button variant="secondary" data-try>Fast typing</Button>
+  </TryBar>
 </debounce-demo>
 
 <script>
@@ -42,8 +39,23 @@ import Icon from '../shared/components/Icon.astro'
       throttled()
       framed()
     })
+    // Type one character at a time, like a visitor; Reset stops it.
+    let typing: ReturnType<typeof setInterval> | undefined
+    root.querySelector('[data-try]')!.addEventListener('click', () => {
+      clearInterval(typing)
+      input.value = ''
+      input.focus()
+      const text = 'debounce this'
+      let index = 0
+      typing = setInterval(() => {
+        if (index >= text.length) return clearInterval(typing)
+        input.value = text.slice(0, ++index)
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+      }, 60)
+    })
     // Reset drops pending calls too, so no count arrives after it.
     root.querySelector('[data-reset]')!.addEventListener('click', () => {
+      clearInterval(typing)
       debounced.cancel()
       throttled.cancel()
       framed.cancel()
@@ -88,10 +100,6 @@ import Icon from '../shared/components/Icon.astro'
     font: 0.65rem/1.6 var(--font-mono);
     letter-spacing: 0.08em;
     color: var(--color-text-subtle);
-  }
-  .actions {
-    display: flex;
-    justify-content: flex-end;
   }
   dd {
     margin: 0.25rem 0 0;

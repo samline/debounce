@@ -11,9 +11,22 @@ import './_styles.css'
 
 <script>
   import { debounce } from '@samline/debounce'
-  import { preview } from '../../shared/lib/preview'
+  import { fill, preview } from '../../shared/lib/preview'
 
   const fruits = ['apple', 'apricot', 'banana', 'blueberry', 'cherry', 'grape', 'mango', 'melon', 'orange', 'peach', 'pear', 'plum']
+
+  // Type one character at a time, like a visitor; stops if Reset removed the field.
+  const type = (root: HTMLElement, selector: string, text: string, delay: number) => {
+    const field = root.querySelector<HTMLInputElement>(selector)
+    if (!field) return
+    field.focus()
+    let index = 0
+    const timer = setInterval(() => {
+      if (!field.isConnected || index >= text.length) return clearInterval(timer)
+      field.value = text.slice(0, ++index)
+      field.dispatchEvent(new Event('input', { bubbles: true }))
+    }, delay)
+  }
 
   preview('search', stage => {
     const root = stage.querySelector<HTMLElement>('[data-preview="search"]')!
@@ -37,5 +50,10 @@ import './_styles.css'
       if (event.key === 'Escape') search.cancel()
     })
     return () => search.cancel()
+  }, {
+    'Fast typing': root => type(root, 'input', 'pear', 150),
+    'No results': root => {
+      fill(root, 'input', 'zzz')
+    },
   })
 </script>

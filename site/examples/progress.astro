@@ -22,19 +22,36 @@ import './_styles.css'
 
 <script>
   import { rafThrottle } from '@samline/debounce'
+  import { preview } from '../../shared/lib/preview'
 
-  const root = document.querySelector<HTMLElement>('[data-preview="progress"]')!
-  const article = root.querySelector<HTMLElement>('.article')!
-  const bar = root.querySelector<HTMLElement>('.bar')!
+  preview(
+    'progress',
+    stage => {
+      const root = stage.querySelector<HTMLElement>('[data-preview="progress"]')!
+      const article = root.querySelector<HTMLElement>('.article')!
+      const bar = root.querySelector<HTMLElement>('.bar')!
 
-  const update = rafThrottle(() => {
-    const max = article.scrollHeight - article.clientHeight
-    const progress = max > 0 ? Math.round((article.scrollTop / max) * 100) : 0
-    bar.style.width = progress + '%'
-    bar.setAttribute('aria-valuenow', String(progress))
-  })
+      const update = rafThrottle(() => {
+        const max = article.scrollHeight - article.clientHeight
+        const progress = max > 0 ? Math.round((article.scrollTop / max) * 100) : 0
+        bar.style.width = progress + '%'
+        bar.setAttribute('aria-valuenow', String(progress))
+      })
 
-  article.addEventListener('scroll', update, { passive: true })
+      article.addEventListener('scroll', update, { passive: true })
+      return () => update.cancel()
+    },
+    {
+      Halfway: root => {
+        const article = root.querySelector<HTMLElement>('.article')!
+        article.scrollTop = (article.scrollHeight - article.clientHeight) / 2
+      },
+      'End of article': root => {
+        const article = root.querySelector<HTMLElement>('.article')!
+        article.scrollTop = article.scrollHeight
+      },
+    }
+  )
 </script>
 
 <style>

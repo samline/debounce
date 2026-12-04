@@ -12,6 +12,19 @@ import './_styles.css'
   import { throttle } from '@samline/debounce'
   import { preview } from '../../shared/lib/preview'
 
+  // Type one character at a time, like a visitor; stops if Reset removed the field.
+  const type = (root: HTMLElement, selector: string, text: string, delay: number) => {
+    const field = root.querySelector<HTMLInputElement>(selector)
+    if (!field) return
+    field.focus()
+    let index = 0
+    const timer = setInterval(() => {
+      if (!field.isConnected || index >= text.length) return clearInterval(timer)
+      field.value = text.slice(0, ++index)
+      field.dispatchEvent(new Event('input', { bubbles: true }))
+    }, delay)
+  }
+
   preview('autosave', stage => {
     const root = stage.querySelector<HTMLElement>('[data-preview="autosave"]')!
     const note = root.querySelector('textarea')!
@@ -25,5 +38,8 @@ import './_styles.css'
 
     note.addEventListener('input', save)
     return () => save.cancel()
+  }, {
+    'Fast typing': root =>
+      type(root, 'textarea', 'Remember to buy milk, eggs and bread on the way home', 60),
   })
 </script>
