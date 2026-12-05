@@ -6,7 +6,7 @@ export default [
     tab: 'Search',
     title: 'Search after the user stops typing',
     description:
-      'debounce waits 300 ms of quiet, Enter runs the pending search at once with flush(), and Escape drops it with cancel().',
+      'Type in Search a fruit, then press Enter or Escape. debounce waits 300 ms of quiet, Enter runs the pending search at once with flush(), and Escape drops it with cancel().',
     files: {
       html: `<label for="search">Search a fruit</label>
 <input id="search" type="text" autocomplete="off" />
@@ -56,7 +56,7 @@ input.addEventListener('keydown', event => {
     tab: 'Autosave',
     title: 'Autosave at most once per second',
     description:
-      'throttle saves immediately, then at most once per second while typing, and once more with the final text.',
+      'Type in Note: throttle saves immediately, then at most once per second while typing, and once more with the final text.',
     files: {
       html: `<label for="note">Note</label>
 <textarea id="note" rows="4"></textarea>
@@ -91,7 +91,7 @@ note.addEventListener('input', save)`,
     id: 'progress',
     tab: 'Scroll progress',
     title: 'Update a progress bar once per frame',
-    description: 'rafThrottle turns a burst of scroll events into one update per animation frame.',
+    description: 'Scroll the article box: rafThrottle turns a burst of scroll events into one update per animation frame.',
     files: {
       html: `<div id="bar" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
 <div id="article" tabindex="0" role="region" aria-label="Scrollable article">
