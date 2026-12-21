@@ -136,7 +136,7 @@ Enqueue the pinned classic script from your theme or plugin, deferred, on the fr
 add_action('wp_enqueue_scripts', function () {
   wp_enqueue_script(
     'debounce',
-    'https://cdn.jsdelivr.net/npm/@samline/debounce@1.0.2/dist/browser/debounce.global.js',
+    'https://cdn.jsdelivr.net/npm/@samline/debounce@1.0.3/dist/browser/debounce.global.js',
     [],
     null,
     ['strategy' => 'defer', 'in_footer' => true]
